@@ -67,6 +67,27 @@
     })();
   </script>
 
+  <!--
+    MediaQueryList guard: Safari before 14 (and WebViews built on it) only has
+    the old addListener/removeListener on matchMedia() results, so code calling
+    mql.addEventListener('change', ...) throws "addEventListener is not a
+    function". Map the modern methods onto the old ones before anything runs.
+  -->
+  <script>
+    (function () {
+      try {
+        var MQL = window.MediaQueryList;
+        if (!MQL || !MQL.prototype || typeof MQL.prototype.addEventListener === 'function') return;
+        MQL.prototype.addEventListener = function (type, fn) {
+          if (type === 'change' && typeof this.addListener === 'function') this.addListener(fn);
+        };
+        MQL.prototype.removeEventListener = function (type, fn) {
+          if (type === 'change' && typeof this.removeListener === 'function') this.removeListener(fn);
+        };
+      } catch (e) { /* leave the browser defaults untouched */ }
+    })();
+  </script>
+
   <!-- TK Core site monitoring -->
   <script src="https://console.tktechnology.org/tracker.js?key=tkt-34b9c58de35a24e67b746df71fa2ddba" defer></script>
 
